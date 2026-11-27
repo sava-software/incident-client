@@ -59,13 +59,13 @@ pluginManagement {
 // a workflow that publishes.
 buildscript {
   if (providers.gradleProperty("dependencyAudit").isPresent) {
-    dependencies { classpath("com.autonomousapps:dependency-analysis-gradle-plugin:3.19.2") }
+    dependencies { classpath("com.autonomousapps:dependency-analysis-gradle-plugin:3.20.4") }
   }
 }
 
 plugins {
-  id("software.sava.build") version "21.8.8"
-  id("software.sava.build.feature.jdk-provisioning") version "21.8.8"
+  id("software.sava.build") version "21.8.10"
+  id("software.sava.build.feature.jdk-provisioning") version "21.8.10"
 }
 
 if (providers.gradleProperty("dependencyAudit").isPresent) {
