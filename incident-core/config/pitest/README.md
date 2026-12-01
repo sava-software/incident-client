@@ -27,11 +27,10 @@ carry them.
   retries, blank/absent config values, and JUL-captured failure logging via
   the generated `JulRecorder`), 8 accepted (the three `# async-routing` rows among
   them were retired 2026-11-12).
-- None for `client`. The suite was added 2026-08-06, when `core.client.*` and
-  `core.request.*` were found to have no mutation-suite owner — this repo runs
-  `:incident-core:mutationOwnershipAudit` before handoff. The exported
-  transport/request builder bases are extended only by provider clients in other
-  Gradle modules, so no kill could ever land in this one. All 19 mutants were
+- None for `client`. The suite was added 2026-08-06 when `mutationOwnershipAudit`
+  showed `core.client.*` and `core.request.*` had no mutation-suite owner: the
+  exported transport/request builder bases are extended only by provider clients in
+  other Gradle modules, so no kill could ever land in this one. All 19 mutants were
   killed on the first run by `HttpApiClientBuilderTests` and `RequestTests`, which
   pin fluent-setter identity, accessor round-trips, `endpoint(String)` URI parsing,
   and that `setDefaults()` fills only the unset transport values — an overwriting

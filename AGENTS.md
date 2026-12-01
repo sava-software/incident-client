@@ -166,15 +166,12 @@ accepted files are tracked here: `incident-core` api; `incident-io` adapter, con
 request; `incident-pagerduty` adapter, config and payload; `incident-webhook` adapter,
 config and format. No timeout records are tracked in this repository today.
 
-**Ownership:** CI runs `check` only. `:<module>:hardeningCertify` plus an explicit local
+`:<module>:hardeningCertify` plus an explicit local
 `:<module>:fuzzAll -PmaxFuzzTime=<seconds> -PmaxParallelFuzzTargets=<count>` campaign are
 release-checklist items, run locally with both budgets recorded; `verificationKeyStatus`
 from the root is another release-checklist item (Build notes, below), and so is
 `./gradlew -PdependencyAudit checkModuleDirectivesScope`, run before a release pull request
-is merged, since no CI job passes the property (Build notes, below). Run
-`:<module>:mutationOwnershipAudit` with the pre-push gate, once per reviewed unpushed
-range, whenever the production-class inventory changes or a suite's target/exclusion rules
-change.
+is merged, since no CI job passes the property (Build notes, below).
 
 Conventions to preserve:
 
