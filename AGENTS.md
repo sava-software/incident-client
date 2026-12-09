@@ -171,7 +171,9 @@ config and format. No timeout records are tracked in this repository today.
 release-checklist items, run locally with both budgets recorded; `verificationKeyStatus`
 from the root is another release-checklist item (Build notes, below), and so is
 `./gradlew -PdependencyAudit checkModuleDirectivesScope`, run before a release pull request
-is merged, since no CI job passes the property (Build notes, below).
+is merged, since no CI job passes the property (Build notes, below). Only its owner consumes
+this repository's releases, so a release does not wait for `hardeningCertify`: release, then
+certify, and a failure it finds gets a patch release (Jim, 2026-12-09).
 
 Conventions to preserve:
 
