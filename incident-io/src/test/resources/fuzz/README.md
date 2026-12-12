@@ -18,6 +18,8 @@ a file inside a corpus dir would itself be fed to the harness as a seed.
   always emitted, so the body silently lost the entry the caller asked for.
   Regression test: `CreateIncidentRequestTests#blankRequiredIdsAreSerializedRatherThanDropped`.
 
+Both seeds were measured to change no mutation score (recorded 2026-08-07).
+
 ## `response/` (bootstrap corpus for `CreateIncidentResponseFuzz`)
 
 The response target exercises both success and error parsers independently on each
@@ -53,7 +55,8 @@ Added 2026-11-12 against incident.io Go SDK schema commit `483d54e`
 odd: `resolved`); the rest is NUL-delimited title, deduplication key, description,
 source URL, then metadata key/value pairs. The format is trivial for the mutator to
 reach from scratch, so this corpus exists as the landing place for findings (each
-committed as a seed plus a named regression test), not to buy coverage.
+committed as a seed plus a named regression test), not to buy coverage. Not measured
+against a mutation score.
 
 - `full-fields.bin` — hand-written: a firing event with every member set; `"`, `\`
   and BMP non-ASCII characters in the title and key; a markdown description with a
@@ -70,7 +73,7 @@ committed as a seed plus a named regression test), not to buy coverage.
 Added 2026-11-12 against incident.io Go SDK schema commit `483d54e`
 (`AlertEventsCreateHTTPResultV2`). A flat object of three strings is within easy reach
 of the mutator, so this corpus too is a regression landing place rather than a
-bootstrap.
+bootstrap. Not measured against a mutation score.
 
 - `example-202.json` — the schema's own 202 example, its members in the same order,
   compacted to one line.

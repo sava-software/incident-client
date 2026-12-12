@@ -13,6 +13,7 @@ a file inside a corpus dir would itself be fed to the harness as a seed.
   is trivial for the mutator to reach from scratch, so this corpus exists as the
   landing place for findings (each committed as a seed plus a named regression
   test), not to buy coverage. It has no topic part, so it pins the topic-less body.
+  Measured to change no mutation score (recorded 2026-08-07).
 - `topic.bin` — `full-fields.bin` plus an eighth NUL-delimited part, the Telegram topic
   `forum-topic`. The harness takes that part's `String.hashCode()` with the sign bit
   cleared as the message thread id (an absent or empty part is 0, no topic), so this seed

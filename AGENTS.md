@@ -29,14 +29,7 @@ Java clients for service-incident / alerting APIs, with no dependencies beyond t
   `GENERIC_JSON` under provider id `webhook`, `SLACK_TEXT` under `slack`, and the
   stateful `TelegramTextFormat` under `telegram` — chat id, optional forum topic
   (`messageThreadId`) and optional severities sent silently (`silentSeverities`, sent as
-  `disable_notification`) from config, Bot API `sendMessage` endpoint). A format may also
-  read the wait from a failed response's body (`WebhookFormat.retryAfter(String)`);
-  `TelegramTextFormat` reads the Bot API's `parameters.retry_after`. A format may also name,
-  from a refusal that cannot be retried, the format to send with instead
-  (`WebhookFormat.movedTo(String)`, null by default): the incident adapter
-  (`WebhookIncidentClient`) then re-renders the alert, logs a WARNING and sends it once more,
-  remembering nothing; `TelegramTextFormat` follows a basic group's upgrade to a supergroup
-  (`parameters.migrate_to_chat_id`), only from a basic-group `chatId`, dropping the topic.
+  `disable_notification`) from config, Bot API `sendMessage` endpoint).
   Notification only — no incident lifecycle,
   `supportsResolve()` is false.
 - `incident-examples/` — runnable usage examples; not published.
@@ -53,19 +46,9 @@ provider can be swapped via configuration:
   incident.io custom fields/roles) stay on the provider clients.
 - `IncidentClientException` — implemented by every provider exception; carries
   `canBeRetried()` so retry logic is provider-agnostic, and `retryAfter()`, the wait the
-  provider asked for (by default the `Retry-After` header, in either RFC 9110 form:
-  delay-seconds, or an HTTP-date measured from the response's own `Date` header, never the
-  local clock; incident.io's request exception falls back to its body's
-  `rate_limit.retry_after`, and the webhook request exception to the wait its
-  `WebhookFormat` read from the body, which for `TelegramTextFormat` is the Bot API's
-  `parameters.retry_after`).
+  provider asked for.
 - `IncidentService` — retrying wrapper over any `IncidentClient` (retry-delay function,
-  max-retries / give-up-after variants). It waits out a provider's `retryAfter()` before
-  the next attempt up to the service's limit (`DEFAULT_MAX_RETRY_AFTER`, one minute, or
-  `createService(client, maxRetryAfter)`); a longer wait is not served, and the call fails
-  with the provider's exception once the failed attempt's own delay has passed. When the
-  retry-delay function gives up, the call fails the same way,
-  with the last attempt's failure.
+  max-retries / give-up-after variants).
 
 Adapters: `PagerDutyIncidentClient` (dedup-key based, `details` carried in
 `custom_details`), `IncidentIoIncidentClient` (workspace-specific severity/type/status
@@ -123,10 +106,8 @@ Serialization is hand-rolled (no reflection, no databind). The rules that keep i
   given); through `IncidentClient` it never reaches the builder:
   the client and `IncidentService` both shorten a key to the client's declared `maxKeyLength`
   (255 for PagerDuty, none for incident.io and the webhook formats) through
-  `IncidentClient.boundKey`, the same way on every report and resolve: the key's first
-  characters, a colon and the SHA-256 of the whole key, within the limit in characters as
-  Java counts them (never fewer than the Unicode characters PagerDuty's 255 counts); a
-  request body over 512 KiB (524,288 UTF-8 bytes) is refused before sending.
+  `IncidentClient.boundKey`; a request body over 512 KiB (524,288 UTF-8 bytes) is refused
+  before sending.
 - Optional fields are omitted when null/blank — never serialized as `"null"` or `""`.
 - Response parsing contract: unknown fields are skipped; malformed input fails with a
   `RuntimeException`, never anything else (the response parsers' fuzz targets enforce
@@ -150,7 +131,7 @@ Serialization is hand-rolled (no reflection, no databind). The rules that keep i
 ./gradlew :<module>:hardeningHelp                # installed-version authority; run it
 ```
 
-Those fifteen suites and eight fuzz targets are this repo's inventory, declared in each
+The suites and fuzz targets are declared in each
 module's `build.gradle.kts` under the `hardening` extension (from sava-build's
 `software.sava.build.feature.hardening` plugin). Everything else about the tooling — what
 each writer task does, which properties exist, which have been refused — comes from
@@ -161,10 +142,8 @@ process doctrine behind them lives in sava-build's `HARDENING.md` (local clone p
 
 Local hardening records, per module under `config/pitest/`: accepted baselines
 `<suite>-accepted.csv`, their acceptance arguments in `README.md`, and their bound
-toolchain provenance `<suite>-pitest-version` plus `<suite>-pitest-toolchain.tsv`. Ten
-accepted files are tracked here: `incident-core` api; `incident-io` adapter, config and
-request; `incident-pagerduty` adapter, config and payload; `incident-webhook` adapter,
-config and format. No timeout records are tracked in this repository today.
+toolchain provenance `<suite>-pitest-version` plus `<suite>-pitest-toolchain.tsv`.
+No timeout records are tracked in this repository today.
 
 `:<module>:hardeningCertify` plus an explicit local
 `:<module>:fuzzAll -PmaxFuzzTime=<seconds> -PmaxParallelFuzzTargets=<count>` campaign are
@@ -191,14 +170,10 @@ Conventions to preserve:
   `TelegramTextFormat.botApiMigrateToChatId` 0 or a supergroup's chat id. Parser seed corpora live under
   `src/test/resources/fuzz/<target>/`.
 - Every fuzz target here declares a `seedCorpus`. A corpus does two independent jobs:
-  *bootstrap* (coverage a mutator would take too long to reach — the `response` corpus)
-  and *regression* (a committed landing place for findings — the `request`, `alertEvent`,
-  `alertEventResponse`, `payload`, `format`, `retryAfter` and `migrateToChatId` corpora; the `request` and
-  `payload` corpora and the `format` corpus's `full-fields.bin` were measured to change no
-  mutation score, and `format`'s `topic.bin` and `silent.bin` and the `alertEvent`, `alertEventResponse` and
-  `retryAfter` and `migrateToChatId` corpora have not been measured). "The
-  mutator reaches this format from scratch" answers only the bootstrap question. All eight
-  targets here declare one; if a future target genuinely does neither job, take the decline
+  *bootstrap* (coverage a mutator would take too long to reach)
+  and *regression* (a committed landing place for findings). "The
+  mutator reaches this format from scratch" answers only the bootstrap question. If a
+  future target genuinely does neither job, take the decline
   property from `:<module>:hardeningHelp`, and record the measurement that justified it the way an
   acceptance is argued. Seed provenance goes in a README next to — never inside — the
   corpus dir.
