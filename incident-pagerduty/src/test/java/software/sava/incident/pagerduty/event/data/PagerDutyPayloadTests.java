@@ -283,7 +283,8 @@ final class PagerDutyPayloadTests {
   @Test
   void eventCreateRejectsNonFiniteCustomDetailNumbers() {
     for (final Number value : List.<Number>of(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY,
-        Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY)) {
+        Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY,
+        Double.longBitsToDouble(0x7ff8000000000001L), Float.intBitsToFloat(0x7fc00001))) {
       final var builder = PagerDutyEventPayload.build()
           .dedupKey("nonfinite")
           .summary("s")
@@ -298,7 +299,8 @@ final class PagerDutyPayloadTests {
   @Test
   void changeCreateRejectsNonFiniteCustomDetailNumbers() {
     for (final Number value : List.<Number>of(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY,
-        Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY)) {
+        Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY,
+        Double.longBitsToDouble(0x7ff8000000000001L), Float.intBitsToFloat(0x7fc00001))) {
       final var builder = PagerDutyChangeEventPayload.build()
           .summary("s")
           .timestamp(TIMESTAMP)
