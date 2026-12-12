@@ -101,9 +101,8 @@ Serialization is hand-rolled (no reflection, no databind). The rules that keep i
 - **Timestamps** serialize through `OffsetDateTime` (RFC 3339). Never format a
   `ZonedDateTime` directly — region zones render an invalid `[Area/City]` suffix.
 - PagerDuty field limits enforced client-side: `summary` truncates at 1024 chars;
-  `dedup_key` over 255 chars is refused by the trigger payload builder (the native
-  `PagerDutyEventClient`'s and `PagerDutyService`'s acknowledge and resolve send the key as
-  given); through `IncidentClient` it never reaches the builder:
+  `dedup_key` over 255 chars is refused by the trigger payload builder;
+  through `IncidentClient` it never reaches the builder:
   the client and `IncidentService` both shorten a key to the client's declared `maxKeyLength`
   (255 for PagerDuty, none for incident.io and the webhook formats) through
   `IncidentClient.boundKey`; a request body over 512 KiB (524,288 UTF-8 bytes) is refused
@@ -175,8 +174,8 @@ Conventions to preserve:
   mutator reaches this format from scratch" answers only the bootstrap question. If a
   future target genuinely does neither job, take the decline
   property from `:<module>:hardeningHelp`, and record the measurement that justified it the way an
-  acceptance is argued. Seed provenance goes in a README next to — never inside — the
-  corpus dir.
+  acceptance is argued. No corpus README is kept here, though sava-build's HARDENING.md
+  asks for one (Jim, 2026-12-11).
 - Wire tests bind their `jdk.httpserver` to the loopback address
   (`InetAddress.getLoopbackAddress()`, port 0), never the wildcard address, and take the
   client's endpoint from the server's bound address. macOS can give a wildcard bind of
