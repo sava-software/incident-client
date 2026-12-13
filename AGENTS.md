@@ -174,8 +174,7 @@ Conventions to preserve:
   mutator reaches this format from scratch" answers only the bootstrap question. If a
   future target genuinely does neither job, take the decline
   property from `:<module>:hardeningHelp`, and record the measurement that justified it the way an
-  acceptance is argued. No corpus README is kept here, though sava-build's HARDENING.md
-  asks for one (Jim, 2026-12-11).
+  acceptance is argued.
 - Wire tests bind their `jdk.httpserver` to the loopback address
   (`InetAddress.getLoopbackAddress()`, port 0), never the wildcard address, and take the
   client's endpoint from the server's bound address. macOS can give a wildcard bind of
@@ -284,7 +283,7 @@ instruction, not a red build.
   `settings.gradle.kts` applies sava-build's `software.sava.build.feature.jdk-provisioning`
   settings plugin; how that plugin resolves or provisions a JDK is the plugin's to
   document.
-- Every dependency is verified against `gradle/verification-metadata.xml`, the signatures
+- Every dependency, a sources jar aside, is verified against `gradle/verification-metadata.xml`, the signatures
   and checksums policy sava-build's `verificationPolicy` task guards as part of `check`
   (its keyring is `gradle/verification-keyring.keys`, its version-scoped key list
   `gradle/verification/version-scoped-keys.txt`, and `gradle.properties` carries the
@@ -304,13 +303,12 @@ instruction, not a red build.
   `gradle:gradle` rule, for the Gradle sources zip that any sync asks for, so a trim keeps
   it, and keeps the `org.jetbrains.kotlin` rule group-wide: on the command line only the
   audit run (`-PdependencyAudit`) meets it, a plain build no longer does, and a sync also
-  reads it for the sources of the Kotlin libraries Gradle embeds. The
+  reads it for the metadata of the Kotlin libraries Gradle embeds. The
   `org.apache.groovy` rule names `groovy-bom` alone, which the command line meets, since no
   build here compiles against the Gradle API; a change that adds such a build widens the
   rule back to the group, since a sync then asks for Groovy's sources and module. A session
   that edits one of those three rules, adds a build that compiles against the Gradle API,
-  adds or moves an unsigned module's pins without its sources jar's, edits the sources-jar
-  entry of a module whose key must not vouch, or bumps the wrapper says so in its report,
+  or bumps the wrapper says so in its report,
   and a report of any other change says nothing about the IDE; a refusal shows in the next
   sync's output (sava-build's README, "Adopting and updating", its closing paragraph). On
   the command line a refusal names the artifact; the README's step 2 and, for a listed
